@@ -128,7 +128,70 @@ function amir_theme_migrations() {
 				wp_update_post( array( 'ID' => $p->ID, 'post_content' => wp_slash( $new ) ) );
 			}
 		},
+		// 1.0.3: the bike photo with the black background → the sunset photo, everywhere it appears.
+		3 => function () {
+			$old = get_posts( array( 'post_type' => 'attachment', 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids',
+				'meta_key' => '_amir_import_key', 'meta_value' => 'img:f44f9f_41aa67c68a5846e693577a19cecf0e92' ) );
+			$new = amir_theme_add_image( 'amir-bike-sunset.jpg', 'אמיר מרים אופניים מעל הראש בשקיעה', 'img:amir-bike-sunset' );
+			if ( ! $old || ! $new ) {
+				return;
+			}
+			amir_theme_swap_image( (int) $old[0], $new );
+		},
 	);
+}
+
+/**
+ * Helper for migrations: copy an image from the theme's assets/images folder into the media library (once).
+ */
+function amir_theme_add_image( $file, $alt, $key ) {
+	$found = get_posts( array( 'post_type' => 'attachment', 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids',
+		'meta_key' => '_amir_import_key', 'meta_value' => $key ) );
+	if ( $found ) {
+		return (int) $found[0];
+	}
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	require_once ABSPATH . 'wp-admin/includes/media.php';
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+	$tmp = wp_tempnam( $file );
+	copy( get_theme_file_path( 'assets/images/' . $file ), $tmp );
+	$id = media_handle_sideload( array( 'name' => $file, 'tmp_name' => $tmp ), 0 );
+	if ( is_wp_error( $id ) ) {
+		@unlink( $tmp );
+		return 0;
+	}
+	update_post_meta( $id, '_wp_attachment_image_alt', $alt );
+	update_post_meta( $id, '_amir_import_key', $key );
+	return (int) $id;
+}
+
+/**
+ * Helper for migrations: replace one image with another in every page and post.
+ */
+function amir_theme_swap_image( $old, $new ) {
+	$map = array();
+	foreach ( array_merge( array( 'full' ), get_intermediate_image_sizes() ) as $size ) {
+		$from = wp_get_attachment_image_url( $old, $size );
+		$to   = wp_get_attachment_image_url( $new, $size );
+		if ( $from && $to ) {
+			$map[ $from ] = $to;
+		}
+	}
+	uksort( $map, function ( $a, $b ) { return strlen( $b ) - strlen( $a ); } );
+	$map[ '"id":' . $old . ',' ]  = '"id":' . $new . ',';
+	$map[ '"id":' . $old . '}' ]  = '"id":' . $new . '}';
+	$map[ 'wp-image-' . $old . '"' ] = 'wp-image-' . $new . '"';
+	$map[ 'wp-image-' . $old . ' ' ] = 'wp-image-' . $new . ' ';
+	$posts = get_posts( array( 'post_type' => array( 'page', 'post', 'wp_template', 'wp_template_part' ), 'post_status' => 'any', 'numberposts' => -1 ) );
+	foreach ( $posts as $p ) {
+		$c = strtr( $p->post_content, $map );
+		if ( $c !== $p->post_content ) {
+			wp_update_post( array( 'ID' => $p->ID, 'post_content' => wp_slash( $c ) ) );
+		}
+		if ( (int) get_post_thumbnail_id( $p ) === $old ) {
+			set_post_thumbnail( $p, $new );
+		}
+	}
 }
 
 add_action(
