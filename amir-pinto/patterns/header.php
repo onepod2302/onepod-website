@@ -16,7 +16,7 @@
 
 <!-- wp:buttons {"className":"header-cta"} -->
 <div class="wp-block-buttons header-cta"><!-- wp:button {"className":"is-style-sun"} -->
-<div class="wp-block-button is-style-sun"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( home_url( "/orderalecture/" ) ); ?>">להזמנת הרצאה</a></div>
+<div class="wp-block-button is-style-sun"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( home_url( "/orderalecture/" ) ); ?>">להזמנות</a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons --></div>
 <!-- /wp:group --></div>

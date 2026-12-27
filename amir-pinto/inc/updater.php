@@ -102,7 +102,19 @@ add_action(
  */
 function amir_theme_migrations() {
 	return array(
-		// 1 => function () { ... },
+		// 1.0.1: hero buttons on the home page — details first, then "להזמנות".
+		1 => function () {
+			$id = (int) get_option( 'page_on_front' );
+			$p  = $id ? get_post( $id ) : null;
+			if ( ! $p ) {
+				return;
+			}
+			$re = '#(<!-- wp:button -->\s*<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="([^"]*)">)להזמנת הרצאה(</a></div>\s*<!-- /wp:button -->)(\s*)(<!-- wp:button \{"className":"is-style-outline"\} -->\s*<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="[^"]*">)הרצאות ותוכניות ליווי(</a></div>\s*<!-- /wp:button -->)#u';
+			$new = preg_replace( $re, '$5פירוט על הרצאות ותוכניות ליווי$6$4$1להזמנות$3', $p->post_content, 1, $count );
+			if ( $count ) {
+				wp_update_post( array( 'ID' => $p->ID, 'post_content' => wp_slash( $new ) ) );
+			}
+		},
 	);
 }
 
