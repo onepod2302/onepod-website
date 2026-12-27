@@ -115,6 +115,19 @@ function amir_theme_migrations() {
 				wp_update_post( array( 'ID' => $p->ID, 'post_content' => wp_slash( $new ) ) );
 			}
 		},
+		// 1.0.2: the button in the orange section at the bottom of the home page → "להזמנות".
+		2 => function () {
+			$id = (int) get_option( 'page_on_front' );
+			$p  = $id ? get_post( $id ) : null;
+			if ( ! $p ) {
+				return;
+			}
+			$re  = '#(<div class="wp-block-group[^"]*\bfinal-cta\b[^"]*".*?<a class="wp-block-button__link wp-element-button" href="[^"]*">)להזמנת הרצאה(</a>)#su';
+			$new = preg_replace( $re, '$1להזמנות$2', $p->post_content, 1, $count );
+			if ( $count ) {
+				wp_update_post( array( 'ID' => $p->ID, 'post_content' => wp_slash( $new ) ) );
+			}
+		},
 	);
 }
 
