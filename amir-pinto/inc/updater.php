@@ -138,7 +138,89 @@ function amir_theme_migrations() {
 			}
 			amir_theme_swap_image( (int) $old[0], $new );
 		},
+		// 1.1.0: accessibility – statement page, heading order on the services page, photo descriptions.
+		4 => function () {
+			if ( ! get_page_by_path( 'accessibility' ) ) {
+				wp_insert_post( array(
+					'post_type'    => 'page',
+					'post_status'  => 'publish',
+					'post_name'    => 'accessibility',
+					'post_title'   => 'הצהרת נגישות',
+					'post_content' => wp_slash( amir_a11y_statement() ),
+				) );
+			}
+			$services = amir_theme_page( 'eventlist' );
+			if ( $services ) {
+				$c = str_replace(
+					array( '<!-- wp:heading {"level":4,"className":"detail-label"} -->', '<h4 class="wp-block-heading detail-label">' ),
+					array( '<!-- wp:heading {"level":3,"className":"detail-label"} -->', '<h3 class="wp-block-heading detail-label">' ),
+					$services->post_content
+				);
+				$c = preg_replace( '#(<h3 class="wp-block-heading detail-label">[^<]*)</h4>#u', '$1</h3>', $c );
+				if ( $c !== $services->post_content ) {
+					wp_update_post( array( 'ID' => $services->ID, 'post_content' => wp_slash( $c ) ) );
+				}
+			}
+			amir_theme_set_alts( amir_theme_photo_alts() );
+		},
 	);
+}
+
+/**
+ * Descriptions for photos that had none, by import key.
+ */
+function amir_theme_photo_alts() {
+	return array(
+		'f44f9f_cccf32a40b17435eaae14121a9441aaf' => 'אמיר עומד על רגל אחת על פסגה במדבר, הקביים פרושים לצדדים',
+		'f44f9f_1f8586947a244fe09fce75ca175ee028' => 'אמיר מרים את הקביים בשמחה בכניסה למוזיאון הלובר, מוקף בתיירים',
+		'f44f9f_d25c67597f83495bae92303f688e3265' => 'אמיר עומד על רגל אחת על סלעים במדבר, הקביים פרושים לצדדים',
+		'amir-bike-sunset'                        => 'אמיר מרים אופניים מעל הראש בשקיעה',
+		'f44f9f_bf80995c775043ef8d8771c97b21b5e0' => 'אמיר עומד על חבילות כותנה צהובות, הקביים פרושים לצדדים',
+		'f44f9f_519f4f844aec430483ddf8d05d80eb60' => 'חולצה כחולה עם הכיתוב "איזה קט(ו)ע מושלם!"',
+		'f44f9f_8ca093017e1d4b15b870a4c5ebc23f6e' => 'אמיר בגופייה אדומה מרים את הקביים לצדדים על רקע נוף מדברי',
+		'f44f9f_bea1fc3aea3f4f78b7698c72a95f8ad5' => 'אמיר בגופייה אדומה מרים את הקביים לצדדים על רקע נוף מדברי',
+		'c7b527_d930ff9fd423460aaa11e859ca603899' => 'אמיר עם הקביים מול שער הניצחון בפריז',
+		'c7b527_8d54afb701a740feb62f2c2f80808d70' => 'איור: "חלק מהמוגבלויות נראות כך" עם סמלים של כיסא גלגלים, קביים, מקל והליכון, ו"חלק נראות כך" עם סמל של אדם בלי מוגבלות נראית לעין',
+		'c7b527_bcdc076e734a4652adb9c7d10c3e9a39' => 'צילום מסך של פוסט בפייסבוק: טנדר לבן גדול חונה על משטח החניה המסומן לנכים',
+		'c7b527_73c547befde84352945d20fd2445926e' => 'צילום מסך של שיחה באפליקציית היכרויות',
+		'c7b527_53e88c9457434ad380b72496f6577336' => 'אמיר מחבק מאחור אישה מחייכת, הקביים שלו ביד',
+	);
+}
+
+/**
+ * Helper for migrations: give photos a description, in the media library and wherever they
+ * appear in pages and posts with an empty one.
+ */
+function amir_theme_set_alts( $alts ) {
+	$ids = array();
+	foreach ( $alts as $key => $alt ) {
+		$found = get_posts( array( 'post_type' => 'attachment', 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids',
+			'meta_key' => '_amir_import_key', 'meta_value' => 'img:' . $key ) );
+		if ( $found ) {
+			$ids[ (int) $found[0] ] = $alt;
+			if ( ! get_post_meta( $found[0], '_wp_attachment_image_alt', true ) ) {
+				update_post_meta( $found[0], '_wp_attachment_image_alt', $alt );
+			}
+		}
+	}
+	if ( ! $ids ) {
+		return;
+	}
+	foreach ( get_posts( array( 'post_type' => array( 'page', 'post' ), 'post_status' => 'any', 'numberposts' => -1 ) ) as $p ) {
+		$c = preg_replace_callback(
+			'#<img\b[^>]*>#',
+			function ( $m ) use ( $ids ) {
+				if ( preg_match( '#wp-image-(\d+)#', $m[0], $id ) && isset( $ids[ (int) $id[1] ] ) && false !== strpos( $m[0], 'alt=""' ) ) {
+					return str_replace( 'alt=""', 'alt="' . esc_attr( $ids[ (int) $id[1] ] ) . '"', $m[0] );
+				}
+				return $m[0];
+			},
+			$p->post_content
+		);
+		if ( $c !== $p->post_content ) {
+			wp_update_post( array( 'ID' => $p->ID, 'post_content' => wp_slash( $c ) ) );
+		}
+	}
 }
 
 /**

@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'AMIR_PINTO_VERSION', '1.0.0' );
+define( 'AMIR_PINTO_VERSION', wp_get_theme( 'amir-pinto' )->get( 'Version' ) );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'editor-styles' );
@@ -59,3 +59,5 @@ add_action( 'template_redirect', function () {
 
 require get_theme_file_path( 'inc/forms.php' );
 require get_theme_file_path( 'inc/updater.php' );
+require get_theme_file_path( 'inc/accessibility.php' );
+require get_theme_file_path( 'inc/seo.php' );

@@ -20,7 +20,7 @@
 				{ "slug": "ink", "name": "טקסט", "color": "#1E2534" },
 				{ "slug": "muted", "name": "טקסט משני", "color": "#586178" },
 				{ "slug": "sun", "name": "כתום זריחה", "color": "#F2A03D" },
-				{ "slug": "sun-dark", "name": "כתום כהה", "color": "#B85F0C" },
+				{ "slug": "sun-dark", "name": "כתום כהה", "color": "#9E5008" },
 				{ "slug": "line", "name": "קו", "color": "#E4DCCD" }
 			]
 		},

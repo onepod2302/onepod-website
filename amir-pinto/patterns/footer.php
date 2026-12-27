@@ -20,8 +20,8 @@
 <!-- /wp:column -->
 
 <!-- wp:column -->
-<div class="wp-block-column"><!-- wp:heading {"level":3,"style":{"typography":{"fontSize":"1.15rem"}},"textColor":"sun"} -->
-<h3 class="wp-block-heading has-sun-color has-text-color" style="font-size:1.15rem">ניווט</h3>
+<div class="wp-block-column"><!-- wp:heading {"style":{"typography":{"fontSize":"1.15rem"}},"textColor":"sun"} -->
+<h2 class="wp-block-heading has-sun-color has-text-color" style="font-size:1.15rem">ניווט</h2>
 <!-- /wp:heading -->
 
 <!-- wp:list {"className":"footer-links"} -->
@@ -44,8 +44,8 @@
 <!-- /wp:column -->
 
 <!-- wp:column -->
-<div class="wp-block-column"><!-- wp:heading {"level":3,"style":{"typography":{"fontSize":"1.15rem"}},"textColor":"sun"} -->
-<h3 class="wp-block-heading has-sun-color has-text-color" style="font-size:1.15rem">בואו נדבר</h3>
+<div class="wp-block-column"><!-- wp:heading {"style":{"typography":{"fontSize":"1.15rem"}},"textColor":"sun"} -->
+<h2 class="wp-block-heading has-sun-color has-text-color" style="font-size:1.15rem">בואו נדבר</h2>
 <!-- /wp:heading -->
 
 <!-- wp:list {"className":"footer-links"} -->
@@ -59,6 +59,10 @@
 
 <!-- wp:list-item -->
 <li><a href="<?php echo esc_url( home_url( "/websitepolicy/" ) ); ?>">מדיניות האתר</a></li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li><a href="<?php echo esc_url( home_url( "/accessibility/" ) ); ?>">הצהרת נגישות</a></li>
 <!-- /wp:list-item --></ul>
 <!-- /wp:list -->
 
