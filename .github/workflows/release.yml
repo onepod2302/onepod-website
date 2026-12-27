@@ -1,9 +1,12 @@
-# Push a tag like v1.2.0 → builds amir-pinto.zip and publishes a GitHub release.
-# Every site running the theme then shows "update available" in Dashboard → Updates.
+# When the Version in amir-pinto/style.css changes on main, build amir-pinto.zip and
+# publish a GitHub release "vX.Y.Z". Every site running the theme then shows
+# "update available" in Dashboard → Updates.
 name: Release theme
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['amir-pinto/**', 'amir-site-import/**']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -11,15 +14,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check that style.css version matches the tag
-        run: |
-          v=$(grep -m1 '^Version:' amir-pinto/style.css | awk '{print $2}')
-          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "style.css says $v, tag is $GITHUB_REF_NAME"; exit 1; }
-      - name: Build zips
-        run: |
-          zip -qr amir-pinto.zip amir-pinto
-          zip -qr amir-site-import.zip amir-site-import
-      - name: Publish release
+      - name: Read theme version
+        id: v
+        run: echo "tag=v$(grep -m1 '^Version:' amir-pinto/style.css | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Publish release if this version is new
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" amir-pinto.zip amir-site-import.zip --title "$GITHUB_REF_NAME" --generate-notes
+          TAG: ${{ steps.v.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "$TAG already released"; exit 0
+          fi
+          zip -qr amir-pinto.zip amir-pinto
+          zip -qr amir-site-import.zip amir-site-import
+          gh release create "$TAG" amir-pinto.zip amir-site-import.zip --target "$GITHUB_SHA" --title "$TAG" --generate-notes
