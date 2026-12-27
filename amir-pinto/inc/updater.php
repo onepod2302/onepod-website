@@ -12,7 +12,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // "owner/repo" on GitHub. Empty = update checks are off.
-const AMIR_THEME_REPO = '';
+const AMIR_THEME_REPO = 'onepod2302/onepod-website';
 
 /**
  * Latest GitHub release, cached for 6 hours.
